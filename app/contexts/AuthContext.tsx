@@ -475,11 +475,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  // Google OAuth login
+  // Google OAuth login — always hit the API /auth/google route
   const googleLogin = () => {
-    if (typeof window !== "undefined") {
-      window.location.href = `${API_BASE_URL}/auth/google?state=user`;
-    }
+    if (typeof window === "undefined") return;
+
+    const base = (API_BASE_URL || "/api").replace(/\/$/, "");
+    // Relative /api is proxied by Next rewrites → avoids CORS / wrong host
+    const oauthBase = base.endsWith("/api")
+      ? base
+      : base.includes("/api")
+        ? base
+        : `${base}/api`;
+
+    window.location.href = `${oauthBase}/auth/google?state=user`;
   };
 
   // Forgot password

@@ -174,9 +174,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
-      Expires: "0",
     };
   };
 
@@ -350,8 +347,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          // Refresh cart to get updated data with variants
-          await refreshCart();
+          // Don't block UI — sync cart in background
+          void refreshCart();
           return true;
         }
       } else {
@@ -743,8 +740,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
             // Also store full selected address for UI
             setSelectedDeliveryAddress(address as SelectedDeliveryAddress);
           }
-          // Refresh cart to get updated data
-          await refreshCart();
+          // Refresh cart in background so delivery choice feels instant
+          void refreshCart();
           return true;
         } else {
           console.error("Delivery method update returned success: false", data);

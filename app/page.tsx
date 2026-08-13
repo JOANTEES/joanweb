@@ -173,7 +173,7 @@ export default function Home() {
                   alt={item.alt}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  quality={65}
+                  quality={70}
                   loading={idx < 2 ? "eager" : "lazy"}
                   priority={idx < 2}
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

@@ -114,6 +114,22 @@ export default function Navigation({
     } catch {}
   }, [isAuthenticated, addToCart]);
 
+  // Prefetch main routes + products so surfing/selection feels instant
+  useEffect(() => {
+    router.prefetch("/sash");
+    router.prefetch("/cart");
+    router.prefetch("/checkout");
+    router.prefetch("/login");
+    router.prefetch("/orders");
+
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    // Warm product list cache in the background
+    void fetch(`${apiBase}/products`, {
+      headers: { "Content-Type": "application/json" },
+    }).catch(() => {});
+  }, [router]);
+
   const navItems = [
     { name: "Home", href: "/", Icon: Home, protected: false },
     // SHOP_DISABLED: Temporarily hide Shop from navigation (keep route intact for future use)
@@ -377,18 +393,21 @@ export default function Navigation({
       </div>
       {/* Logout Confirmation Modal */}
       {isLogoutConfirmOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60">
-          <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-sm mx-4 shadow-xl">
-            <div className="px-5 py-4 border-b border-gray-800">
-              <h3 className="text-white text-lg font-semibold">Sign out</h3>
-              <p className="text-gray-400 text-sm mt-1">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="relative bg-neutral-950 border border-white/10 w-full max-w-sm overflow-hidden shadow-2xl">
+            <div className="absolute left-0 top-0 h-1 w-full bg-yellow-400" />
+            <div className="px-5 py-5 border-b border-white/10">
+              <h3 className="font-[family-name:var(--font-display)] text-white text-xl">
+                Sign out
+              </h3>
+              <p className="text-neutral-400 text-sm mt-1">
                 Are you sure you want to sign out?
               </p>
             </div>
             <div className="px-5 py-4 flex justify-end gap-3">
               <button
                 onClick={() => setIsLogoutConfirmOpen(false)}
-                className="px-4 py-2 rounded-md bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                className="px-4 py-2 border border-white/15 hover:border-white/30 text-white transition-colors"
               >
                 Cancel
               </button>
@@ -423,7 +442,7 @@ export default function Navigation({
                     clearTimeout(hideTimer);
                   }, 150);
                 }}
-                className="px-4 py-2 rounded-md bg-yellow-400 hover:bg-yellow-500 text-black font-semibold transition-colors"
+                className="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-black font-bold transition-colors"
               >
                 Sign out
               </button>
@@ -434,7 +453,7 @@ export default function Navigation({
       {/* Logout Toast/Notice */}
       {showLogoutNotice && (
         <div className="fixed top-4 right-4 z-[70]">
-          <div className="bg-gray-900 border border-gray-700 text-white px-4 py-2 rounded-md shadow-lg flex items-center space-x-2">
+          <div className="bg-neutral-950 border border-yellow-400/40 text-white px-4 py-2 shadow-lg flex items-center space-x-2">
             <span className="text-sm">
               {toastMessage || "You have been signed out."}
             </span>
@@ -443,7 +462,7 @@ export default function Navigation({
                 setShowLogoutNotice(false);
                 setToastMessage("");
               }}
-              className="text-gray-400 hover:text-white"
+              className="text-neutral-400 hover:text-yellow-400"
               aria-label="Dismiss"
             >
               ×

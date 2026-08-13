@@ -150,16 +150,19 @@ export default function ProductDetailModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-2 sm:p-4">
-      <div className="bg-gray-800 rounded-2xl w-full max-w-6xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
+      <div className="relative bg-neutral-950 border border-white/10 w-full max-w-6xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
+        <div className="absolute left-0 top-0 h-1 w-full bg-[linear-gradient(90deg,#006B3F_0%,#FCD116_50%,#CE1126_100%)] z-10" />
+
         {/* Header */}
-        <div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-700 flex-shrink-0">
-          <h2 className="text-lg sm:text-2xl font-bold text-white truncate pr-4">
+        <div className="flex justify-between items-center p-4 sm:p-6 border-b border-white/10 flex-shrink-0 pt-5">
+          <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-2xl text-white truncate pr-4">
             {product.name}
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors p-2 flex-shrink-0"
+            className="text-neutral-400 hover:text-yellow-400 transition-colors p-2 flex-shrink-0 border border-transparent hover:border-white/10"
+            aria-label="Close"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -167,7 +170,7 @@ export default function ProductDetailModal({
 
         <div className="flex flex-col lg:flex-row flex-1 min-h-0">
           {/* Left Side - Image Gallery */}
-          <div className="lg:w-1/2 p-4 lg:p-6 flex-shrink-0">
+          <div className="lg:w-1/2 p-4 lg:p-6 flex-shrink-0 bg-black/40">
             <ImageGallery
               images={displayImages}
               mainImage={mainImage}
@@ -183,35 +186,24 @@ export default function ProductDetailModal({
               {/* Brand and Category */}
               <div className="space-y-2">
                 {brand && (
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm text-neutral-500">
                     Brand:{" "}
                     <span className="text-white font-medium">{brand.name}</span>
                   </div>
                 )}
-                <div className="text-sm text-gray-400">
+                <div className="text-sm text-neutral-500">
                   Category:{" "}
                   <span className="text-white font-medium">{categoryPath}</span>
                 </div>
-                {/** SKU temporarily hidden until SKU feature is enabled */}
-                {/**
-                {product.sku && (
-                  <div className="text-sm text-gray-400">
-                    SKU:{" "}
-                    <span className="text-white font-medium">
-                      {product.sku}
-                    </span>
-                  </div>
-                )}
-                */}
               </div>
 
               {/* Description */}
               {product.description && (
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">
+                  <h3 className="text-sm uppercase tracking-widest text-neutral-400 mb-2">
                     Description
                   </h3>
-                  <p className="text-gray-300 leading-relaxed">
+                  <p className="text-neutral-300 leading-relaxed">
                     {product.description}
                   </p>
                 </div>
@@ -219,7 +211,9 @@ export default function ProductDetailModal({
 
               {/* Pricing */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-white">Pricing</h3>
+                <h3 className="text-sm uppercase tracking-widest text-neutral-400">
+                  Pricing
+                </h3>
                 <div className="flex items-center space-x-4">
                   {product.discountPrice &&
                   product.discountPrice < product.price ? (
@@ -227,10 +221,10 @@ export default function ProductDetailModal({
                       <span className="text-3xl font-bold text-yellow-400">
                         ₵{product.effectivePrice}
                       </span>
-                      <span className="text-xl text-gray-400 line-through">
+                      <span className="text-xl text-neutral-500 line-through">
                         ₵{product.price}
                       </span>
-                      <span className="bg-green-500 text-white px-2 py-1 rounded text-sm font-medium">
+                      <span className="bg-emerald-600 text-white px-2 py-1 text-sm font-medium">
                         Save ₵{product.price - product.effectivePrice}
                       </span>
                     </>
@@ -241,7 +235,7 @@ export default function ProductDetailModal({
                   )}
                 </div>
                 {product.discountPercent && (
-                  <div className="text-green-400 text-sm">
+                  <div className="text-emerald-400 text-sm">
                     {product.discountPercent}% off
                   </div>
                 )}
@@ -249,13 +243,13 @@ export default function ProductDetailModal({
 
               {/* Stock Information */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-sm uppercase tracking-widest text-neutral-400">
                   Availability
                 </h3>
                 {variants.length > 0 ? (
-                  <div className="text-gray-300">
+                  <div className="text-neutral-300">
                     {totalStock > 0 ? (
-                      <span className="text-green-400">
+                      <span className="text-emerald-400">
                         {totalStock} items in stock across all variants
                       </span>
                     ) : (
@@ -263,9 +257,9 @@ export default function ProductDetailModal({
                     )}
                   </div>
                 ) : (
-                  <div className="text-gray-300">
+                  <div className="text-neutral-300">
                     {totalStock > 0 ? (
-                      <span className="text-green-400">In stock</span>
+                      <span className="text-emerald-400">In stock</span>
                     ) : (
                       <span className="text-red-400">Out of stock</span>
                     )}
@@ -276,7 +270,7 @@ export default function ProductDetailModal({
               {/* Variant Selection */}
               {variants.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-white">
+                  <h3 className="text-sm uppercase tracking-widest text-neutral-400">
                     Select Variant
                   </h3>
                   <VariantSelector
@@ -289,15 +283,17 @@ export default function ProductDetailModal({
 
               {/* Quantity Selection */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-white">Quantity</h3>
+                <h3 className="text-sm uppercase tracking-widest text-neutral-400">
+                  Quantity
+                </h3>
                 <div className="flex items-center space-x-4">
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     disabled={quantityDisabled}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-white transition-colors ${
+                    className={`w-10 h-10 border flex items-center justify-center text-white transition-colors ${
                       quantityDisabled
-                        ? "bg-gray-700/60 cursor-not-allowed"
-                        : "bg-gray-700 hover:bg-gray-600"
+                        ? "bg-neutral-900 border-white/5 cursor-not-allowed"
+                        : "bg-neutral-900 border-white/15 hover:border-yellow-400"
                     }`}
                   >
                     -
@@ -308,17 +304,17 @@ export default function ProductDetailModal({
                   <button
                     onClick={() => setQuantity((q) => q + 1)}
                     disabled={quantityDisabled}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-white transition-colors ${
+                    className={`w-10 h-10 border flex items-center justify-center text-white transition-colors ${
                       quantityDisabled
-                        ? "bg-gray-700/60 cursor-not-allowed"
-                        : "bg-gray-700 hover:bg-gray-600"
+                        ? "bg-neutral-900 border-white/5 cursor-not-allowed"
+                        : "bg-neutral-900 border-white/15 hover:border-yellow-400"
                     }`}
                   >
                     +
                   </button>
                 </div>
                 {quantityDisabled && (
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-neutral-500">
                     Select a variant to set quantity.
                   </div>
                 )}
@@ -326,17 +322,17 @@ export default function ProductDetailModal({
 
               {/* Delivery Options */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-white">
+                <h3 className="text-sm uppercase tracking-widest text-neutral-400">
                   Delivery Options
                 </h3>
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
                     <div
                       className={`w-3 h-3 rounded-full ${
-                        product.deliveryEligible ? "bg-green-500" : "bg-red-500"
+                        product.deliveryEligible ? "bg-emerald-500" : "bg-red-500"
                       }`}
                     />
-                    <span className="text-gray-300">
+                    <span className="text-neutral-300">
                       {product.deliveryEligible
                         ? "Available for delivery"
                         : "Not available for delivery"}
@@ -345,10 +341,10 @@ export default function ProductDetailModal({
                   <div className="flex items-center space-x-2">
                     <div
                       className={`w-3 h-3 rounded-full ${
-                        product.pickupEligible ? "bg-green-500" : "bg-red-500"
+                        product.pickupEligible ? "bg-emerald-500" : "bg-red-500"
                       }`}
                     />
-                    <span className="text-gray-300">
+                    <span className="text-neutral-300">
                       {product.pickupEligible
                         ? "Available for pickup"
                         : "Not available for pickup"}
@@ -367,11 +363,11 @@ export default function ProductDetailModal({
             </div>
 
             {/* Action Buttons - Fixed at bottom */}
-            <div className="pt-4 mt-6 border-t border-gray-700 flex-shrink-0">
+            <div className="pt-4 mt-6 border-t border-white/10 flex-shrink-0">
               <button
                 onClick={handleAddToCart}
                 disabled={variantRequired && !isVariantSelected}
-                className="w-full bg-yellow-400 hover:bg-yellow-500 disabled:bg-gray-600 disabled:cursor-not-allowed text-black font-semibold py-3 px-6 rounded-lg transition-colors flex items-center justify-center space-x-2"
+                className="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed text-black font-bold py-3 px-6 uppercase text-sm tracking-wide transition-colors flex items-center justify-center space-x-2"
               >
                 <ShoppingCart className="w-5 h-5" />
                 <span>Add to Cart</span>
@@ -389,20 +385,21 @@ export default function ProductDetailModal({
       </div>
       {/* Login Prompt Modal */}
       {showLoginPrompt && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60">
-          <div className="bg-gray-900 border border-gray-700 rounded-lg w-full max-w-sm mx-4 shadow-xl">
-            <div className="px-5 py-4 border-b border-gray-800">
-              <h3 className="text-white text-lg font-semibold">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="relative bg-neutral-950 border border-white/10 w-full max-w-sm overflow-hidden">
+            <div className="absolute left-0 top-0 h-1 w-full bg-yellow-400" />
+            <div className="px-5 py-5 border-b border-white/10">
+              <h3 className="font-[family-name:var(--font-display)] text-white text-xl">
                 Sign in required
               </h3>
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="text-neutral-400 text-sm mt-1">
                 Please sign in to add items to your cart.
               </p>
             </div>
             <div className="px-5 py-4 flex justify-end gap-3">
               <button
                 onClick={() => setShowLoginPrompt(false)}
-                className="px-4 py-2 rounded-md bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                className="px-4 py-2 border border-white/15 hover:border-white/30 text-white transition-colors"
               >
                 Cancel
               </button>
@@ -413,7 +410,7 @@ export default function ProductDetailModal({
                   }
                   router.push("/login");
                 }}
-                className="px-4 py-2 rounded-md bg-yellow-400 hover:bg-yellow-500 text-black font-semibold transition-colors"
+                className="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-black font-bold transition-colors"
               >
                 Sign in
               </button>

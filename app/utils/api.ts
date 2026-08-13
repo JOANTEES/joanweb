@@ -171,12 +171,9 @@ class ApiClient {
       };
     }
 
-    // Prepare headers
+    // Prepare headers — avoid no-cache so GET browsing stays fast
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
-      Expires: "0",
       ...(options.headers as Record<string, string>),
     };
 

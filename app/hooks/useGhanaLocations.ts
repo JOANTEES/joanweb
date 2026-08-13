@@ -30,8 +30,16 @@ interface CitiesResponse {
   cities: City[];
 }
 
+const CACHE_TTL_MS = 10 * 60_000;
+let regionsCache: { data: Region[]; fetchedAt: number } | null = null;
+let regionsInflight: Promise<Region[]> | null = null;
+const citiesCache = new Map<string, { data: City[]; fetchedAt: number }>();
+const citiesInflight = new Map<string, Promise<City[]>>();
+
 export function useGhanaLocations() {
-  const [regions, setRegions] = useState<Region[]>([]);
+  const [regions, setRegions] = useState<Region[]>(
+    () => regionsCache?.data ?? []
+  );
   const [cities, setCities] = useState<City[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,35 +48,41 @@ export function useGhanaLocations() {
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
   const fetchRegions = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
-      const response = await fetch(`${API_BASE_URL}/ghana/regions`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-          Expires: "0",
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to fetch regions");
+      const now = Date.now();
+      if (regionsCache && now - regionsCache.fetchedAt < CACHE_TTL_MS) {
+        setRegions(regionsCache.data);
+        return;
       }
 
-      const data: RegionsResponse = await response.json();
+      setLoading(true);
+      setError(null);
 
-      if (data.regions) {
-        setRegions(data.regions);
-      } else {
-        throw new Error("Invalid response format");
+      if (!regionsInflight) {
+        regionsInflight = (async () => {
+          const response = await fetch(`${API_BASE_URL}/ghana/regions`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || "Failed to fetch regions");
+          }
+          const data: RegionsResponse = await response.json();
+          if (!data.regions) throw new Error("Invalid response format");
+          return data.regions;
+        })().finally(() => {
+          regionsInflight = null;
+        });
       }
+
+      const data = await regionsInflight;
+      regionsCache = { data, fetchedAt: Date.now() };
+      setRegions(data);
     } catch (err) {
       console.error("Error fetching regions:", err);
       setError(err instanceof Error ? err.message : "Failed to fetch regions");
-      setRegions([]);
+      if (!regionsCache) setRegions([]);
     } finally {
       setLoading(false);
     }
@@ -76,52 +90,44 @@ export function useGhanaLocations() {
 
   const fetchCities = useCallback(
     async (regionId?: number) => {
-      setLoading(true);
-      setError(null);
+      const cacheKey = regionId ? String(regionId) : "all";
       try {
-        const url = regionId
-          ? `${API_BASE_URL}/ghana/cities/${regionId}`
-          : `${API_BASE_URL}/ghana/cities`;
-
-        console.log(`Fetching cities from: ${url}`);
-
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || "Failed to fetch cities");
+        const now = Date.now();
+        const hit = citiesCache.get(cacheKey);
+        if (hit && now - hit.fetchedAt < CACHE_TTL_MS) {
+          setCities(hit.data);
+          return;
         }
 
-        const data: CitiesResponse = await response.json();
+        setLoading(true);
+        setError(null);
 
-        if (data.cities) {
-          console.log(`Received ${data.cities.length} cities:`, data.cities);
-
-          // Check if Tema is in the list
-          const temaCity = data.cities.find(
-            (city) =>
-              city.name.toLowerCase() === "tema" ||
-              city.name.toLowerCase().includes("tema")
-          );
-
-          if (temaCity) {
-            console.log("Found Tema in cities list:", temaCity);
-          } else {
-            console.log("Tema NOT found in cities list");
-          }
-
-          setCities(data.cities);
-        } else {
-          throw new Error("Invalid response format");
+        let inflight = citiesInflight.get(cacheKey);
+        if (!inflight) {
+          inflight = (async () => {
+            const url = regionId
+              ? `${API_BASE_URL}/ghana/cities/${regionId}`
+              : `${API_BASE_URL}/ghana/cities`;
+            const response = await fetch(url, {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+            });
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              throw new Error(errorData.message || "Failed to fetch cities");
+            }
+            const data: CitiesResponse = await response.json();
+            if (!data.cities) throw new Error("Invalid response format");
+            return data.cities;
+          })().finally(() => {
+            citiesInflight.delete(cacheKey);
+          });
+          citiesInflight.set(cacheKey, inflight);
         }
+
+        const data = await inflight;
+        citiesCache.set(cacheKey, { data, fetchedAt: Date.now() });
+        setCities(data);
       } catch (err) {
         console.error("Error fetching cities:", err);
         setError(err instanceof Error ? err.message : "Failed to fetch cities");

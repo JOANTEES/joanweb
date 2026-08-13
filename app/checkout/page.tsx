@@ -176,9 +176,6 @@ export default function Checkout() {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${authToken}`,
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-          Expires: "0",
         },
         body: JSON.stringify(orderData),
       });
@@ -235,9 +232,6 @@ export default function Checkout() {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${authToken}`,
-              "Cache-Control": "no-cache, no-store, must-revalidate",
-              Pragma: "no-cache",
-              Expires: "0",
             },
             body: initBody ? JSON.stringify(initBody) : undefined,
           });
@@ -357,10 +351,6 @@ export default function Checkout() {
                         method: "POST",
                         headers: {
                           "Content-Type": "application/json",
-                          "Cache-Control":
-                            "no-cache, no-store, must-revalidate",
-                          Pragma: "no-cache",
-                          Expires: "0",
                           Authorization: `Bearer ${authToken}`,
                         },
                         body: JSON.stringify({ reference }),

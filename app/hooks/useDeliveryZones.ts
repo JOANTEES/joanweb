@@ -20,55 +20,80 @@ interface DeliveryZonesResponse {
   count: number;
 }
 
+const CACHE_TTL_MS = 5 * 60_000;
+let zonesCache: { data: DeliveryZone[]; fetchedAt: number } | null = null;
+let zonesInflight: Promise<DeliveryZone[]> | null = null;
+
+async function fetchZones(apiBaseUrl: string): Promise<DeliveryZone[]> {
+  const response = await fetch(`${apiBaseUrl}/delivery-zones`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || "Failed to fetch delivery zones");
+  }
+
+  const data: DeliveryZonesResponse = await response.json();
+  if (!data.zones) throw new Error("Invalid response format");
+  return data.zones.filter((zone) => zone.isActive);
+}
+
 export function useDeliveryZones() {
-  const [zones, setZones] = useState<DeliveryZone[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [zones, setZones] = useState<DeliveryZone[]>(
+    () => zonesCache?.data ?? []
+  );
+  const [loading, setLoading] = useState(() => !zonesCache);
   const [error, setError] = useState<string | null>(null);
 
   const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-  const fetchDeliveryZones = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`${API_BASE_URL}/delivery-zones`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-          Expires: "0",
-        },
-      });
+  const fetchDeliveryZones = useCallback(
+    async (force = false) => {
+      try {
+        const now = Date.now();
+        if (!force && zonesCache && now - zonesCache.fetchedAt < CACHE_TTL_MS) {
+          setZones(zonesCache.data);
+          setLoading(false);
+          setError(null);
+          return;
+        }
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to fetch delivery zones");
+        setLoading(true);
+        setError(null);
+
+        if (!zonesInflight || force) {
+          zonesInflight = fetchZones(API_BASE_URL).finally(() => {
+            zonesInflight = null;
+          });
+        }
+
+        const data = await zonesInflight;
+        zonesCache = { data, fetchedAt: Date.now() };
+        setZones(data);
+      } catch (err) {
+        console.error("Error fetching delivery zones:", err);
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch delivery zones"
+        );
+        if (!zonesCache) setZones([]);
+      } finally {
+        setLoading(false);
       }
-
-      const data: DeliveryZonesResponse = await response.json();
-
-      if (data.zones) {
-        console.log("Received delivery zones:", data.zones);
-        setZones(data.zones.filter((zone) => zone.isActive));
-      } else {
-        throw new Error("Invalid response format");
-      }
-    } catch (err) {
-      console.error("Error fetching delivery zones:", err);
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch delivery zones"
-      );
-      setZones([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [API_BASE_URL]);
+    },
+    [API_BASE_URL]
+  );
 
   useEffect(() => {
     fetchDeliveryZones();
   }, [fetchDeliveryZones]);
 
-  return { zones, loading, error, refetch: fetchDeliveryZones };
+  return {
+    zones,
+    loading,
+    error,
+    refetch: () => fetchDeliveryZones(true),
+  };
 }

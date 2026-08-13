@@ -72,40 +72,43 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
       {/* Success Toast Pop-up - Always rendered when showing */}
       {showToast && (
         <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[60] animate-slide-down pointer-events-none">
-          <div className="bg-green-500 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3 min-w-[300px] max-w-md pointer-events-auto">
-            <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-neutral-950 border border-yellow-400/40 text-white px-6 py-4 flex items-center space-x-3 min-w-[300px] max-w-md pointer-events-auto shadow-2xl">
+            <div className="w-8 h-8 bg-yellow-400/20 border border-yellow-400/40 flex items-center justify-center flex-shrink-0">
+              <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <div className="flex-1">
               <p className="font-semibold text-sm">Submitted Successfully!</p>
-              <p className="text-xs text-white/90 mt-0.5">Your review has been submitted.</p>
+              <p className="text-xs text-neutral-400 mt-0.5">Your review has been submitted.</p>
             </div>
           </div>
         </div>
       )}
 
       {isOpen && (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-auto transform transition-all duration-300 scale-100">
+      <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="relative bg-neutral-950 border border-white/10 w-full max-w-md mx-auto overflow-hidden shadow-2xl">
+        <div className="absolute left-0 top-0 h-1 w-full bg-[linear-gradient(90deg,#006B3F_0%,#FCD116_50%,#CE1126_100%)]" />
+
         {/* Header */}
-        <div className="relative p-6 pb-4">
+        <div className="relative p-6 pb-4 pt-7">
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="absolute top-4 right-4 p-2 text-neutral-400 hover:text-yellow-400 border border-transparent hover:border-white/10 transition-colors"
+            aria-label="Close"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="w-5 h-5" />
           </button>
           
           <div className="text-center">
-            <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Heart className="w-8 h-8 text-yellow-500" />
+            <div className="w-14 h-14 border border-yellow-400/40 bg-yellow-400/10 flex items-center justify-center mx-auto mb-4">
+              <Heart className="w-7 h-7 text-yellow-400" />
             </div>
-            <h2 className="text-2xl font-bold text-black mb-2">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl text-white mb-2">
               How was your experience?
             </h2>
-            <p className="text-black">
+            <p className="text-neutral-400 text-sm">
               Your feedback helps us improve our service
             </p>
           </div>
@@ -114,16 +117,16 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
         {/* Success Message */}
         {isSuccess && (
           <div className="px-6 pb-4">
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
+              <div className="w-12 h-12 border border-emerald-400/40 bg-emerald-500/10 flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-green-800 mb-1">
+              <h3 className="text-lg font-semibold text-white mb-1">
                 Review Submitted Successfully!
               </h3>
-              <p className="text-sm text-green-600">
+              <p className="text-sm text-neutral-400">
                 Thank you for your feedback. It will help us improve our service.
               </p>
             </div>
@@ -147,7 +150,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
                     className={`w-8 h-8 ${
                       star <= (hoveredStar || rating)
                         ? "text-yellow-400 fill-current"
-                        : "text-gray-300"
+                        : "text-neutral-600"
                     } transition-colors duration-200`}
                   />
                 </button>
@@ -155,7 +158,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
             </div>
             
             {rating > 0 && (
-              <div className="text-sm text-black">
+              <div className="text-sm text-yellow-400">
                 {rating === 1 && "Poor"}
                 {rating === 2 && "Fair"}
                 {rating === 3 && "Good"}
@@ -167,18 +170,18 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
 
           {/* Comment Section */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-black mb-2">
+            <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-2">
               Tell us more (optional)
             </label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Share your thoughts about your purchase..."
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all text-black"
+              className="w-full px-4 py-3 bg-neutral-900 border border-white/15 text-white placeholder:text-neutral-500 resize-none focus:outline-none focus:border-yellow-400 transition-all"
               rows={3}
               maxLength={500}
             />
-            <div className="text-right text-xs text-black mt-1">
+            <div className="text-right text-xs text-neutral-500 mt-1">
               {comment.length}/500
             </div>
           </div>
@@ -189,7 +192,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
               type="button"
               onClick={handleSubmit}
               disabled={rating === 0 || isSubmitting}
-              className="w-full bg-yellow-400 hover:bg-yellow-500 disabled:bg-gray-300 disabled:cursor-not-allowed text-black font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-[1.02] disabled:hover:scale-100"
+              className="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed text-black font-bold py-4 px-6 uppercase text-sm tracking-wide transition-colors flex items-center justify-center space-x-2"
             >
               {isSubmitting ? (
                 <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
@@ -203,16 +206,13 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
             
             <button
               onClick={handleClose}
-              className="w-full text-black hover:text-gray-700 font-medium py-3 px-6 rounded-xl transition-colors"
+              className="w-full text-neutral-400 hover:text-white font-medium py-3 px-6 transition-colors"
             >
               Maybe later
             </button>
           </div>
         </div>
         )}
-
-        {/* Bottom decoration */}
-        <div className="h-2 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-b-3xl"></div>
       </div>
     </div>
       )}
