@@ -113,7 +113,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="border-t border-white/5 mt-10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex flex-wrap justify-center md:justify-start gap-6 text-sm">
+          <div className="flex flex-wrap justify-center md:justify-start gap-6">
             {footerLinks.map((link) =>
               link.target === "_blank" ? (
                 <a
@@ -121,16 +121,12 @@ export default function SiteFooter() {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors"
+                  className={linkClass}
                 >
                   {link.title}
                 </a>
               ) : (
-                <Link
-                  key={link.id}
-                  href={link.url}
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors"
-                >
+                <Link key={link.id} href={link.url} className={linkClass}>
                   {link.title}
                 </Link>
               )

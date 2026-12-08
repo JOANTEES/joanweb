@@ -12,6 +12,7 @@ import MaintenanceMode from "./components/MaintenanceMode";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import { fetchSiteSettings } from "./lib/site-settings";
+import { SiteSettingsProvider } from "./lib/use-site-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    ...(keywords.length ? { keywords } : {}),
+    keywords: keywords.length ? keywords : undefined,
     icons: {
       icon: "/favicon.ico",
       apple: "/favicon.ico",
@@ -84,11 +85,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Custom pages' HTML stays on the server; client components get the rest.
+  const { siteContent, footerContent, footerLinks, socialLinks } =
+    await fetchSiteSettings();
+
   // Check if maintenance mode is enabled
   const isMaintenanceMode = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
 
@@ -133,11 +138,15 @@ export default function RootLayout({
         {isMaintenanceMode ? (
           <MaintenanceMode />
         ) : (
-          <AuthProvider>
-            <CartProvider>
-              <div className="min-h-screen flex flex-col">{children}</div>
-            </CartProvider>
-          </AuthProvider>
+          <SiteSettingsProvider
+            value={{ siteContent, footerContent, footerLinks, socialLinks }}
+          >
+            <AuthProvider>
+              <CartProvider>
+                <div className="min-h-screen flex flex-col">{children}</div>
+              </CartProvider>
+            </AuthProvider>
+          </SiteSettingsProvider>
         )}
         <Analytics />
       </body>

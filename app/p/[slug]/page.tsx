@@ -14,9 +14,11 @@ async function findPage(slug: string) {
   return pages.find((page) => page.slug === slug && page.isPublished) ?? null;
 }
 
-// Page content is written by admins in the dashboard. Strip scripts, inline
-// event handlers and javascript: links anyway, so a compromised admin account
-// can't run code on the storefront.
+// Page content is written by admins in the dashboard. This strips the common
+// ways to run code (script/iframe tags, on* handlers, javascript: links) but
+// is a denylist, not a full sanitizer: it can be bypassed. For stronger
+// protection, sanitize with an allowlist library (e.g. sanitize-html) here or
+// on the backend when the settings are saved.
 function stripActiveContent(html: string): string {
   return html
     .replace(/<\s*(script|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")

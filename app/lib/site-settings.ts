@@ -5,6 +5,8 @@
 // Until the backend endpoint exists (or if it's down), everything falls back to
 // DEFAULT_SITE_SETTINGS, which is the content the site shows today.
 
+import { cache } from "react";
+
 export interface FooterLink {
   id: string;
   title: string;
@@ -37,7 +39,6 @@ export interface SiteSettings {
     metaDescription: string;
     keywords: string;
     ogImage: string;
-    [designField: string]: string;
   };
   footerContent: {
     companyName: string;
@@ -108,12 +109,16 @@ export function withDefaults(
   };
 }
 
-// Server-side read (custom pages, metadata). Cached for 5 minutes, so saved
-// changes reach the site within that time.
+// What the browser needs: everything except the custom pages' HTML.
+export type PublicSiteSettings = Omit<SiteSettings, "pages">;
+
+// Server-side read, used by the root layout, metadata and custom pages. The
+// fetch is cached for 5 minutes (saved changes reach the site within that
+// time) and cache() parses it once per request however many callers ask.
 const SERVER_API_URL =
   process.env.API_PROXY_TARGET || "https://web.joantee.com/api";
 
-export async function fetchSiteSettings(): Promise<SiteSettings> {
+export const fetchSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
     const res = await fetch(`${SERVER_API_URL}/site-settings`, {
       next: { revalidate: 300 },
@@ -124,7 +129,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }
-}
+});
 
 export function formatCopyright(text: string): string {
   return text.replace("{year}", String(new Date().getFullYear()));
