@@ -137,7 +137,7 @@ export default function SashProductTile({
             ? "…"
             : variants.length > 0 && totalStock === 0
               ? "Sold out"
-              : "Get this Sash"}
+              : "Create Sash"}
         </button>
       </div>
     </article>
