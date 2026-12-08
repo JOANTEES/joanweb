@@ -36,7 +36,7 @@ export default function HomeHero() {
         <div className="text-center lg:text-left">
           <p
             style={{ animationDelay: "0ms" }}
-            className="hero-rise inline-flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.35em] uppercase text-yellow-400/90"
+            className="hero-rise inline-flex items-center gap-3 text-[11px] sm:text-xs font-semibold tracking-[0.2em] sm:tracking-[0.35em] uppercase text-yellow-400/90"
           >
             <span className="h-2 w-10 rounded-sm bg-[linear-gradient(90deg,#0B6B3A_0_33%,#E9B824_33%_66%,#C8102E_66%)]" />
             Rooted in Kente · Class of 2026
@@ -154,7 +154,7 @@ export default function HomeHero() {
             className="hero-rise absolute left-1/2 -translate-x-1/2 bottom-[2%] whitespace-nowrap rounded-full bg-black/80 backdrop-blur-md border border-yellow-400/40 px-5 py-2.5 flex items-center gap-3"
           >
             <span className="h-2.5 w-2.5 rounded-full bg-[conic-gradient(#0B6B3A_0_33%,#E9B824_33%_66%,#C8102E_66%)]" />
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={badge}
                 initial={{ opacity: 0, y: 6 }}
