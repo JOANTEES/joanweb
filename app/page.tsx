@@ -8,6 +8,7 @@ import ReviewsSection from "./components/ReviewsSection";
 import { Spotlight } from "./components/ui/spotlight-new";
 import { HoverEffect } from "./components/ui/hover-effect";
 import GraduatesShowcase from "./components/GraduatesShowcase";
+import BetterTogether from "./components/BetterTogether";
 import HomeHero from "./components/HomeHero";
 import { SASH_IMAGES } from "./lib/sash-images";
 import { api } from "./utils/api";
@@ -88,6 +89,9 @@ export default function Home() {
 
       {/* Real graduates wearing our sashes */}
       <GraduatesShowcase />
+
+      {/* Group photos: whole classes in matching sashes */}
+      <BetterTogether />
 
       {/* Gallery — new Sash photos */}
       <section className="relative py-24 bg-black border-t border-white/5 overflow-hidden">

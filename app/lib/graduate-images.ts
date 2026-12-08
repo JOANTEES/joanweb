@@ -66,3 +66,25 @@ export const GRADUATE_IMAGES = [
     "blurDataURL": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAQBACdASoMABQAPu1iqU2ppaOiMAgBMB2JYgCsABttSTcjlpPf88hMAAD+a5W/ySeRtEoFq6QHcJYtphUk48nu+8xTeNQIMRrMFgzQBb5FPlOvMM67OT8Xe/450gas/4ai7DzAWfVzbHFeYfgpg0OqAxFehTe5Zq+Sh1/0vBltp8AA"
   }
 ] as const;
+
+// Group shots — classmates ordering together.
+export const GROUP_IMAGES = [
+  {
+    src: "/graduates/group-pharmacy.webp",
+    width: 720,
+    height: 746,
+    caption: "Doctor of Pharmacy · Class of 2026",
+    alt: "Three pharmacy graduates side by side in matching black and red pharmacy stoles with the Rx emblem",
+    blurDataURL:
+      "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAQCdASoMAAwAA4BaJQAAU5baBH4AAP718NnbJr2dES+wgk9dJ2NYs7T/E00nVnafSRTj+sUwAA7cXdDrhjArafLPCqqIgtCabN1zZBJQAA==",
+  },
+  {
+    src: "/graduates/group-law.webp",
+    width: 830,
+    height: 760,
+    caption: "Bachelor of Laws · Class of 2026",
+    alt: "Four law graduates in gowns wearing black and gold LLB sashes with the scales of justice",
+    blurDataURL:
+      "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoMAAsAA4BaJZwAAuXox8ioAAD+6jY7+WCU1oilI6VyvXQPKMDHp45uRE4CDMzHuJefqDzyn3jhMLgTDKF5grjmZvapYbfGawN5sgUcB8AAAA==",
+  },
+] as const;

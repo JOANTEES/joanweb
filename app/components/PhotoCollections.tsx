@@ -3,10 +3,10 @@
 import Image from "next/image";
 import SlideRow from "./SlideRow";
 import type { SashGroupKey } from "../lib/sash-groups";
-import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import { GRADUATE_IMAGES, GROUP_IMAGES } from "../lib/graduate-images";
 import { SASH_IMAGES } from "../lib/sash-images";
 
-type Photo = { src: string; alt: string; caption: string; blur?: string };
+type Photo = { src: string; alt: string; caption: string; blur?: string; pos?: string };
 
 const COLLECTIONS: Array<{
   id: string;
@@ -22,8 +22,19 @@ const COLLECTIONS: Array<{
     eyebrow: "Collection",
     title: "Pharmacy Sashes",
     blurb: "Black and crimson stoles with the Rx emblem, your name and your year.",
-    photos: GRADUATE_IMAGES.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL })),
+    photos: [GROUP_IMAGES[0], ...GRADUATE_IMAGES].map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL })),
     group: "wine",
+  },
+  {
+    id: "law-sashes",
+    eyebrow: "Collection",
+    title: "Law Sashes",
+    blurb: "Black and gold with the scales of justice — made for the bar.",
+    photos: [
+      { src: GROUP_IMAGES[1].src, alt: GROUP_IMAGES[1].alt, caption: GROUP_IMAGES[1].caption, blur: GROUP_IMAGES[1].blurDataURL, pos: "object-center" },
+      { src: SASH_IMAGES[0].src, alt: "Law graduate in a kente Bachelor of Laws Class of 2026 sash", caption: "Bachelor of Laws" },
+    ],
+    group: "gold",
   },
   {
     id: "kente-sashes",
@@ -64,7 +75,7 @@ export default function PhotoCollections({
             </button>
           </div>
 
-          <SlideRow label={c.title} autoplay={ci === 0 ? 3800 : 4400}>
+          <SlideRow label={c.title} autoplay={c.photos.length > 3 ? 3800 + ci * 500 : 0}>
             {c.photos.map((p) => (
               <figure
                 key={p.src}
@@ -79,7 +90,7 @@ export default function PhotoCollections({
                   sizes="(max-width: 640px) 70vw, (max-width: 768px) 42vw, (max-width: 1024px) 30vw, 300px"
                   placeholder={p.blur ? "blur" : "empty"}
                   blurDataURL={p.blur}
-                  className="object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
+                  className={`object-cover ${p.pos ?? "object-[center_20%]"} transition-transform duration-700 group-hover:scale-105`}
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                 <figcaption className="absolute bottom-3 left-3 right-3 font-[family-name:var(--font-display)] text-lg text-white">
