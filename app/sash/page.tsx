@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useDeferredValue } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import Navigation from "../components/Navigation";
@@ -9,16 +8,11 @@ import { useProducts } from "../hooks/useProducts";
 import AddToCartModal from "../components/AddToCartModal";
 import SashProductTile from "../components/SashProductTile";
 import SashImageCarousel from "../components/SashImageCarousel";
-import FilterSidebar from "../components/FilterSidebar";
 import { Spotlight } from "../components/ui/spotlight-new";
-import { SASH_IMAGES } from "../lib/sash-images";
-import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import PhotoCollections from "../components/PhotoCollections";
+import { groupSashes, type SashGroupKey } from "../lib/sash-groups";
 import SiteFooter from "../components/SiteFooter";
 
-const LOOKBOOK = [
-  ...GRADUATE_IMAGES.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL as string | undefined })),
-  ...SASH_IMAGES.map((s) => ({ src: s.src, alt: s.alt, caption: s.caption, blur: undefined as string | undefined })),
-];
 
 interface Product {
   id: string;
@@ -59,9 +53,7 @@ export default function Sash() {
   const { products, loading, error, refetch } = useProducts();
   const [searchTerm, setSearchTerm] = useState("");
   const deferredSearch = useDeferredValue(searchTerm);
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
+  const [activeGroup, setActiveGroup] = useState<SashGroupKey | "all">("all");
 
   type ProductForModal = {
     id: string;
@@ -111,23 +103,27 @@ export default function Sash() {
 
   const filteredProducts = useMemo(() => {
     const q = deferredSearch.toLowerCase();
-    return products.filter((product) => {
-      const matchesBrand =
-        selectedBrands.length === 0 ||
-        (product.brand?.id && selectedBrands.includes(product.brand.id));
-      const matchesCategory =
-        selectedCategories.length === 0 ||
-        (product.category?.id &&
-          selectedCategories.includes(product.category.id));
-      const matchesSearch =
+    return products.filter(
+      (product) =>
         q === "" ||
         product.name.toLowerCase().includes(q) ||
-        product.description?.toLowerCase().includes(q) ||
-        product.brand?.name.toLowerCase().includes(q) ||
-        product.category?.name?.toLowerCase().includes(q);
-      return matchesBrand && matchesCategory && matchesSearch;
-    });
-  }, [products, selectedBrands, selectedCategories, deferredSearch]);
+        product.description?.toLowerCase().includes(q)
+    );
+  }, [products, deferredSearch]);
+
+  // Colour collections (only groups that have sashes)
+  const allGroups = useMemo(() => groupSashes(products), [products]);
+  const visibleGroups = useMemo(
+    () =>
+      groupSashes(filteredProducts).filter(
+        (g) => activeGroup === "all" || g.key === activeGroup
+      ),
+    [filteredProducts, activeGroup]
+  );
+  const clearAll = () => {
+    setActiveGroup("all");
+    setSearchTerm("");
+  };
 
   return (
     <>
@@ -178,7 +174,7 @@ export default function Sash() {
                 href="#sash-grid"
                 className="bg-yellow-400 hover:bg-yellow-300 text-black px-8 py-3.5 font-bold tracking-wide uppercase text-sm transition-colors"
               >
-                Shop the drop
+                Explore Sashes
               </a>
               <Link
                 href="/"
@@ -204,47 +200,25 @@ export default function Sash() {
         </div>
       </div>
 
-      {/* Lookbook strip */}
-      <section className="bg-black py-10 border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-6 gap-4">
-            <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl text-white">
-              Real graduates. Real heat.
-            </h2>
-            <p className="text-neutral-500 text-sm hidden sm:block">
-              Scroll the energy
-            </p>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {LOOKBOOK.map((img) => (
-              <div
-                key={img.src}
-                className="relative shrink-0 w-40 sm:w-52 aspect-[3/4] snap-start overflow-hidden border border-white/10 rounded-lg"
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  sizes="208px"
-                  quality={60}
-                  loading="lazy"
-                  placeholder={img.blur ? "blur" : "empty"}
-                  blurDataURL={img.blur}
-                  className="object-cover hover:scale-105 transition-transform duration-500"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <p className="absolute bottom-2 left-2 right-2 text-sm text-white font-[family-name:var(--font-display)]">
-                  {img.caption}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Photo collections: Pharmacy + Kente slideshows */}
+      <PhotoCollections
+        onShop={(group) => {
+          setSearchTerm("");
+          setActiveGroup(group);
+          // wait for the group to render, then land on its heading
+          setTimeout(
+            () =>
+              document
+                .getElementById(`group-${group}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+            60
+          );
+        }}
+      />
 
       {/* Toolbar */}
       <section className="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-white/10 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-3">
           <input
             type="search"
             value={searchTerm}
@@ -252,16 +226,34 @@ export default function Sash() {
             placeholder="Search sashes…"
             className="flex-1 bg-neutral-900 border border-white/15 px-4 py-3 text-white placeholder:text-neutral-500 focus:outline-none focus:border-yellow-400"
           />
-          <button
-            type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            className="px-5 py-3 border border-white/20 hover:border-yellow-400 text-white text-sm font-semibold uppercase tracking-wide transition-colors"
-          >
-            Filters
-            {selectedBrands.length + selectedCategories.length > 0
-              ? ` (${selectedBrands.length + selectedCategories.length})`
-              : ""}
-          </button>
+          {/* Colour groups */}
+          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {[{ key: "all" as const, title: "All", swatch: [] as string[] }, ...allGroups].map((g) => {
+              const on = activeGroup === g.key;
+              return (
+                <button
+                  key={g.key}
+                  type="button"
+                  onClick={() => setActiveGroup(g.key)}
+                  aria-pressed={on}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
+                    on
+                      ? "border-yellow-400 bg-yellow-400 text-black font-semibold"
+                      : "border-white/15 text-neutral-300 hover:border-yellow-400/60"
+                  }`}
+                >
+                  {g.swatch.length > 0 && (
+                    <span className="flex -space-x-1">
+                      {g.swatch.map((c) => (
+                        <span key={c} className="h-3 w-3 rounded-full ring-1 ring-black/40" style={{ background: c }} />
+                      ))}
+                    </span>
+                  )}
+                  {g.title}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -275,21 +267,6 @@ export default function Sash() {
         </p>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row gap-8">
-            {showFilters && (
-              <div className="lg:w-72 shrink-0">
-                <FilterSidebar
-                  selectedBrands={selectedBrands}
-                  selectedCategories={selectedCategories}
-                  onBrandChange={setSelectedBrands}
-                  onCategoryChange={setSelectedCategories}
-                  onClearFilters={() => {
-                    setSelectedBrands([]);
-                    setSelectedCategories([]);
-                    setSearchTerm("");
-                  }}
-                />
-              </div>
-            )}
 
             <div className="flex-1">
               {loading ? (
@@ -312,42 +289,55 @@ export default function Sash() {
                     Try again
                   </button>
                 </div>
-              ) : filteredProducts.length === 0 ? (
+              ) : visibleGroups.length === 0 ? (
                 <div className="text-center py-20">
                   <p className="text-neutral-400 mb-4">No sashes match that.</p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedBrands([]);
-                      setSelectedCategories([]);
-                      setSearchTerm("");
-                    }}
+                    onClick={clearAll}
                     className="bg-yellow-400 text-black px-6 py-3 font-bold"
                   >
                     Clear search
                   </button>
                 </div>
               ) : (
-                <>
-                  <div className="mb-6 flex items-baseline justify-between gap-4">
-                    <h2 className="font-[family-name:var(--font-display)] text-3xl text-white">
-                      The collection
-                    </h2>
-                    <p className="text-neutral-500 text-sm">
-                      {filteredProducts.length} / {products.length}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                    {filteredProducts.map((product, index) => (
-                      <SashProductTile
-                        key={product.id}
-                        product={product}
-                        index={index}
-                        onAddToCartClick={handleAddToCartClick}
-                      />
-                    ))}
-                  </div>
-                </>
+                (() => {
+                  // "All": one compact grid ordered by colour. A chip: that colour only.
+                  const g = activeGroup === "all" ? null : visibleGroups[0];
+                  const items = g ? g.items : visibleGroups.flatMap((x) => x.items);
+                  return (
+                    <div id={g ? `group-${g.key}` : "group-all"} className="scroll-mt-44">
+                      <div className="mb-6 flex items-end justify-between gap-4 border-b border-white/10 pb-3">
+                        <div>
+                          <h2 className="flex items-center gap-3 font-[family-name:var(--font-display)] text-3xl text-white">
+                            {g && (
+                              <span className="flex -space-x-1.5">
+                                {g.swatch.map((c) => (
+                                  <span key={c} className="h-4 w-4 rounded-full ring-2 ring-black" style={{ background: c }} />
+                                ))}
+                              </span>
+                            )}
+                            {g ? g.title : "All sashes"}
+                          </h2>
+                          {g && <p className="mt-1 text-sm text-neutral-500">{g.blurb}</p>}
+                        </div>
+                        <p className="shrink-0 text-sm text-neutral-500">
+                          {items.length} design{items.length === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                        {items.map((product, index) => (
+                          <SashProductTile
+                            key={product.id}
+                            product={product}
+                            index={index}
+                            onAddToCartClick={handleAddToCartClick}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()
               )}
             </div>
           </div>
