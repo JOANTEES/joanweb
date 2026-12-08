@@ -12,6 +12,12 @@ import SashImageCarousel from "../components/SashImageCarousel";
 import FilterSidebar from "../components/FilterSidebar";
 import { Spotlight } from "../components/ui/spotlight-new";
 import { SASH_IMAGES } from "../lib/sash-images";
+import { GRADUATE_IMAGES } from "../lib/graduate-images";
+
+const LOOKBOOK = [
+  ...GRADUATE_IMAGES.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL as string | undefined })),
+  ...SASH_IMAGES.map((s) => ({ src: s.src, alt: s.alt, caption: s.caption, blur: undefined as string | undefined })),
+];
 
 interface Product {
   id: string;
@@ -202,17 +208,17 @@ export default function Sash() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-6 gap-4">
             <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl text-white">
-              Real sashes. Real heat.
+              Real graduates. Real heat.
             </h2>
             <p className="text-neutral-500 text-sm hidden sm:block">
               Scroll the energy
             </p>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {SASH_IMAGES.map((img) => (
+            {LOOKBOOK.map((img) => (
               <div
                 key={img.src}
-                className="relative shrink-0 w-40 sm:w-52 aspect-[3/4] snap-start overflow-hidden border border-white/10"
+                className="relative shrink-0 w-40 sm:w-52 aspect-[3/4] snap-start overflow-hidden border border-white/10 rounded-lg"
               >
                 <Image
                   src={img.src}
@@ -220,9 +226,13 @@ export default function Sash() {
                   fill
                   sizes="208px"
                   quality={60}
+                  loading="lazy"
+                  placeholder={img.blur ? "blur" : "empty"}
+                  blurDataURL={img.blur}
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
-                <p className="absolute bottom-2 left-2 right-2 text-xs text-white font-[family-name:var(--font-display)]">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <p className="absolute bottom-2 left-2 right-2 text-sm text-white font-[family-name:var(--font-display)]">
                   {img.caption}
                 </p>
               </div>

@@ -3,14 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "motion/react";
-import Navigation from "./components/Navigation";
 import ReviewModal from "./components/ReviewModal";
 import { Spotlight } from "./components/ui/spotlight-new";
-import { TextGenerateEffect } from "./components/ui/text-generate-effect";
 import { HoverEffect } from "./components/ui/hover-effect";
-import { Button as MovingBorderButton } from "./components/ui/moving-border";
-import SashImageCarousel from "./components/SashImageCarousel";
+import GraduatesShowcase from "./components/GraduatesShowcase";
+import HomeHero from "./components/HomeHero";
 import { SASH_IMAGES } from "./lib/sash-images";
 import { api } from "./utils/api";
 import { useAuth } from "./contexts/AuthContext";
@@ -81,73 +78,10 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero — brand, headline, support, CTAs, full-bleed sash photos */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        <SashImageCarousel
-          overlayClassName="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black"
-        />
-        <Spotlight />
-        <Navigation transparent />
+      <HomeHero />
 
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="font-[family-name:var(--font-script)] text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-yellow-400 tracking-normal mb-8 leading-tight"
-          >
-            Sashup with JoanTee
-          </motion.p>
-
-          <TextGenerateEffect
-            words="DESIGN YOUR PERFECT SASH IN MINUTES"
-            className="font-sans text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold tracking-[0.12em] uppercase text-white max-w-4xl mx-auto mb-6 [&_span]:text-white"
-            duration={0.35}
-          />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4, duration: 0.8 }}
-            className="font-sans text-neutral-300 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed"
-          >
-            Choose your background, personalize your design and let Sashup with
-            JoanTee create a premium custom sash for your special moment
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.7, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            {/* SHOP_DISABLED: Temporarily hide Shop Clothing CTA
-            <Link href="/shop">
-              <MovingBorderButton
-                as="div"
-                borderRadius="9999px"
-                containerClassName="h-14 w-44"
-                className="bg-yellow-400/95 text-black font-semibold border-none hover:bg-yellow-300 transition-colors"
-                duration={2500}
-              >
-                Shop Clothing
-              </MovingBorderButton>
-            </Link>
-            */}
-            <Link href="/sash">
-              <MovingBorderButton
-                as="div"
-                borderRadius="9999px"
-                containerClassName="h-14 w-52"
-                className="bg-yellow-400/95 text-black font-semibold border-none hover:bg-yellow-300 transition-colors tracking-wide"
-                duration={2500}
-              >
-                CREATE MY SASH
-              </MovingBorderButton>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      {/* Real graduates wearing our sashes */}
+      <GraduatesShowcase />
 
       {/* Gallery — new Sash photos */}
       <section className="relative py-24 bg-black border-t border-white/5 overflow-hidden">
@@ -162,7 +96,7 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {gallery.map((item, idx) => (
+            {gallery.map((item) => (
               <Link
                 key={item.src}
                 href="/sash"
@@ -174,8 +108,7 @@ export default function Home() {
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   quality={70}
-                  loading={idx < 2 ? "eager" : "lazy"}
-                  priority={idx < 2}
+                  loading="lazy"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80" />

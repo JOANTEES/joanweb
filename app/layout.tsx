@@ -11,6 +11,7 @@ import { CartProvider } from "./contexts/CartContext";
 import MaintenanceMode from "./components/MaintenanceMode";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
+import { fetchSiteSettings } from "./lib/site-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,43 +35,54 @@ const script = Great_Vibes({
   weight: "400",
 });
 
-export const metadata: Metadata = {
-  title: "Sashup with JoanTee — Premium Custom Sash",
-  description:
-    "Sashup with JoanTee — design your perfect custom sash in minutes. Choose your background, personalize your design, and get premium delivery.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/favicon.ico",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://joantee.com",
-    title: "Sashup with JoanTee — Premium Custom Sash",
-    description:
-      "Sashup with JoanTee — design your perfect custom sash in minutes. Choose your background, personalize your design, and get premium delivery.",
-    siteName: "Sashup with JoanTee",
-    images: [
-      {
-        url: "https://joantee.com/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "Sashup with JoanTee Logo",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Sashup with JoanTee — Premium Custom Sash",
-    description:
-      "Sashup with JoanTee — design your perfect custom sash in minutes. Choose your background, personalize your design, and get premium delivery.",
-    images: ["https://joantee.com/logo.png"],
-  },
-  metadataBase: new URL("https://joantee.com"),
-  alternates: {
-    canonical: "/",
-  },
-};
+// Title, description, keywords and share image come from the admin Site Editor
+// (SEO tab), falling back to the built-in text when nothing is saved.
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteContent } = await fetchSiteSettings();
+  const title = siteContent.metaTitle;
+  const description = siteContent.metaDescription;
+  const image = siteContent.ogImage || "https://joantee.com/logo.png";
+  const keywords = siteContent.keywords
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+
+  return {
+    title,
+    description,
+    ...(keywords.length ? { keywords } : {}),
+    icons: {
+      icon: "/favicon.ico",
+      apple: "/favicon.ico",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: "https://joantee.com",
+      title,
+      description,
+      siteName: "Sashup with JoanTee",
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: "Sashup with JoanTee Logo",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+    metadataBase: new URL("https://joantee.com"),
+    alternates: {
+      canonical: "/",
+    },
+  };
+}
 
 export default function RootLayout({
   children,

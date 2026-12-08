@@ -124,3 +124,60 @@ body {
 }
 
 
+
+/* Hero arches: gentle float */
+@keyframes arch-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-arch-float {
+  animation: arch-float 7s ease-in-out infinite;
+}
+.animate-arch-float-delayed {
+  animation: arch-float 8s ease-in-out -3s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-arch-float,
+  .animate-arch-float-delayed {
+    animation: none;
+  }
+}
+
+/* Kente band: slow sideways drift (shift = one pattern tile, set inline) */
+@keyframes kente-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--kente-shift));
+  }
+}
+.animate-kente-drift {
+  animation: kente-drift 18s linear infinite;
+  will-change: transform;
+}
+
+/* Hero entrance: pure CSS so content shows before JS hydrates (better LCP) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
+  }
+}

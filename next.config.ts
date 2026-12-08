@@ -31,6 +31,24 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   compress: true,
+  experimental: {
+    // Tree-shake icon/animation barrels so only used pieces ship to the browser.
+    optimizePackageImports: ["lucide-react", "react-icons", "motion"],
+  },
+  // Let browsers cache static images instead of re-checking on every visit.
+  async headers() {
+    return [
+      {
+        source: "/:all*(webp|png|jpg|jpeg|svg|ico)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+    ];
+  },
   // Proxy API through Next to avoid browser CORS NetworkErrors in local/prod
   async rewrites() {
     return [
