@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ReviewModal from "./components/ReviewModal";
+import ReviewsSection from "./components/ReviewsSection";
 import { Spotlight } from "./components/ui/spotlight-new";
 import { HoverEffect } from "./components/ui/hover-effect";
 import GraduatesShowcase from "./components/GraduatesShowcase";
@@ -42,11 +43,13 @@ const reasons = [
 
 export default function Home() {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewsVersion, setReviewsVersion] = useState(0);
   const { isAuthenticated } = useAuth();
 
   const handleReviewSubmit = async (
     rating: number,
-    comment: string
+    comment: string,
+    name: string
   ): Promise<void> => {
     try {
       const reviewData: {
@@ -59,12 +62,14 @@ export default function Home() {
       };
 
       if (!isAuthenticated) {
-        reviewData.guest_name = "Guest User";
+        reviewData.guest_name = name || "Guest User";
       }
 
       const result = await api.post("/reviews", reviewData);
 
       if (result.success) {
+        // Refresh testimonials (shows up here once it's approved).
+        setReviewsVersion((v) => v + 1);
         return;
       } else {
         throw new Error(result.message || "Failed to submit review");
@@ -145,6 +150,12 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Testimonials + leave a review */}
+      <ReviewsSection
+        refreshKey={reviewsVersion}
+        onWriteReview={() => setIsReviewModalOpen(true)}
+      />
+
       {/* CTA */}
       <section className="relative py-28 bg-black text-white border-t border-white/5 overflow-hidden">
         <Spotlight
@@ -191,6 +202,7 @@ export default function Home() {
         isOpen={isReviewModalOpen}
         onClose={() => setIsReviewModalOpen(false)}
         onSubmit={handleReviewSubmit}
+        askName={!isAuthenticated}
       />
     </>
   );

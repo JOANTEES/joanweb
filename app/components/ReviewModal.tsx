@@ -6,10 +6,13 @@ import { X, Star, Heart, Send } from "lucide-react";
 interface ReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (rating: number, comment: string) => Promise<void> | void;
+  onSubmit: (rating: number, comment: string, name: string) => Promise<void> | void;
+  /** Show the "Your name" field (guests only; signed-in users use their account name). */
+  askName?: boolean;
 }
 
-export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalProps) {
+export default function ReviewModal({ isOpen, onClose, onSubmit, askName = false }: ReviewModalProps) {
+  const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [hoveredStar, setHoveredStar] = useState(0);
@@ -27,15 +30,13 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
     
     setIsSubmitting(true);
     try {
-      console.log("ReviewModal: Submitting review with rating:", rating, "comment:", comment);
-      const result = onSubmit(rating, comment);
+      const result = onSubmit(rating, comment.trim(), name.trim());
       
       // Handle both Promise and void returns
       if (result instanceof Promise) {
         await result;
       }
       
-      console.log("ReviewModal: Review submitted successfully");
       // Set success state first
       setIsSuccess(true);
       // Then set submitting to false so toast can show
@@ -44,6 +45,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
       setTimeout(() => {
         setRating(0);
         setComment("");
+        setName("");
         setIsSuccess(false);
         onClose();
       }, 2000);
@@ -62,6 +64,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
   const handleClose = () => {
     setRating(0);
     setComment("");
+    setName("");
     setHoveredStar(0);
     setIsSuccess(false);
     onClose();
@@ -168,6 +171,24 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
             )}
           </div>
 
+          {askName && (
+            <div className="mb-4">
+              <label htmlFor="review-name" className="block text-xs uppercase tracking-widest text-neutral-400 mb-2">
+                Your name (optional)
+              </label>
+              <input
+                id="review-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Ama K."
+                maxLength={60}
+                autoComplete="name"
+                className="w-full px-4 py-3 bg-neutral-900 border border-white/15 text-white placeholder:text-neutral-500 focus:outline-none focus:border-yellow-400 transition-all"
+              />
+            </div>
+          )}
+
           {/* Comment Section */}
           <div className="mb-6">
             <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-2">
@@ -176,7 +197,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit }: ReviewModalPr
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Share your thoughts about your purchase..."
+              placeholder="How did your sash look on the day?"
               className="w-full px-4 py-3 bg-neutral-900 border border-white/15 text-white placeholder:text-neutral-500 resize-none focus:outline-none focus:border-yellow-400 transition-all"
               rows={3}
               maxLength={500}
