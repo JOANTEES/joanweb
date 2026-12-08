@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, createElement, useContext, type ReactNode } from "react";
 import {
   DEFAULT_SITE_SETTINGS,
   type PublicSiteSettings,
@@ -12,7 +12,18 @@ import {
 const SiteSettingsContext =
   createContext<PublicSiteSettings>(DEFAULT_SITE_SETTINGS);
 
-export const SiteSettingsProvider = SiteSettingsContext.Provider;
+// Must be a real component: the root layout is a Server Component, and it can
+// only render client *components* — exporting `Context.Provider` directly
+// crashes every page with "Element type is invalid ... resolves to: Context".
+export function SiteSettingsProvider({
+  value,
+  children,
+}: {
+  value: PublicSiteSettings;
+  children: ReactNode;
+}) {
+  return createElement(SiteSettingsContext.Provider, { value }, children);
+}
 
 export function useSiteSettings(): PublicSiteSettings {
   return useContext(SiteSettingsContext);
