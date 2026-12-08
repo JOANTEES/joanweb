@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import Navigation from "../components/Navigation";
-import Image from "next/image";
 import { Mail, ExternalLink } from "lucide-react";
+import SiteFooter from "../components/SiteFooter";
 
 export default function Contact() {
   return (
@@ -107,124 +106,7 @@ export default function Contact() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12 border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
-                  <Image
-                    src="/logo.png"
-                    alt="Joan Tees Logo"
-                    width={32}
-                    height={32}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <span className="text-2xl font-bold">Sashup with JoanTee</span>
-              </div>
-              <p className="text-gray-400">
-                Premium custom Sash with fast delivery service.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                  >
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/shop"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                  >
-                    Shop
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Support</h3>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/contact"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                  >
-                    Contact Us
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Connect</h3>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="https://www.instagram.com/sashup_with_joantee/"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://vm.tiktok.com/ZMAhGntUb/0"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    TikTok
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://snapchat.com/t/B1sJXJdX"
-                    className="text-gray-400 hover:text-yellow-400 transition-colors"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Snapchat
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 mt-8 pt-8">
-            <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-              <div className="flex flex-wrap justify-center md:justify-start space-x-6 text-sm">
-                <Link
-                  href="/privacy-policy"
-                  className="text-gray-400 hover:text-yellow-400 transition-colors"
-                >
-                  Privacy Policy
-                </Link>
-                <Link
-                  href="/terms-of-service"
-                  className="text-gray-400 hover:text-yellow-400 transition-colors"
-                >
-                  Terms of Service
-                </Link>
-              </div>
-              <p className="text-gray-400 text-sm">
-                &copy; {new Date().getFullYear()} Sashup with JoanTee. All rights
-                reserved.
-              </p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

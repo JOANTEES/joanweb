@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
   Geist,
-  Geist_Mono,
   Great_Vibes,
 } from "next/font/google";
 import "./globals.css";
@@ -16,11 +15,6 @@ import { SiteSettingsProvider } from "./lib/use-site-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -133,7 +127,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${script.variable} antialiased bg-black text-white`}
+        className={`${geistSans.variable} ${display.variable} ${script.variable} antialiased bg-black text-white`}
       >
         {isMaintenanceMode ? (
           <MaintenanceMode />

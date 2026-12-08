@@ -11,6 +11,7 @@ import HomeHero from "./components/HomeHero";
 import { SASH_IMAGES } from "./lib/sash-images";
 import { api } from "./utils/api";
 import { useAuth } from "./contexts/AuthContext";
+import SiteFooter from "./components/SiteFooter";
 
 const gallery = SASH_IMAGES.map((img) => ({
   src: img.src,
@@ -184,126 +185,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-neutral-950 text-white py-14 border-t border-white/5">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-10">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 rounded-lg overflow-hidden">
-                  <Image
-                    src="/logo.png"
-                    alt="Sashup with JoanTee Logo"
-                    width={32}
-                    height={32}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <span className="font-[family-name:var(--font-display)] text-2xl">
-                  Sashup with JoanTee
-                </span>
-              </div>
-              <p className="text-neutral-500 text-sm leading-relaxed">
-                Premium custom Sash with fast delivery.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold tracking-wide uppercase text-neutral-300 mb-4">
-                Collections
-              </h3>
-              <ul className="space-y-2">
-                {/* SHOP_DISABLED: Temporarily hide Shop footer link
-                <li>
-                  <Link
-                    href="/shop"
-                    className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                  >
-                    Shop
-                  </Link>
-                </li>
-                */}
-                <li>
-                  <Link
-                    href="/sash"
-                    className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                  >
-                    Sash
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold tracking-wide uppercase text-neutral-300 mb-4">
-                Support
-              </h3>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/contact"
-                    className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                  >
-                    Contact Us
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold tracking-wide uppercase text-neutral-300 mb-4">
-                Connect
-              </h3>
-              <div className="flex flex-wrap gap-4">
-                <a
-                  href="https://www.instagram.com/sashup_with_joantee/"
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                >
-                  Instagram
-                </a>
-                <a
-                  href="https://vm.tiktok.com/ZMAhGntUb/0"
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                >
-                  TikTok
-                </a>
-                <a
-                  href="https://snapchat.com/t/B1sJXJdX"
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                >
-                  Snapchat
-                </a>
-                <a
-                  href="https://chat.whatsapp.com/FC3C47wb7wk6Op4XeNkECc?mode=wwc"
-                  className="text-neutral-500 hover:text-yellow-400 transition-colors text-sm"
-                >
-                  WhatsApp
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-white/5 mt-10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex flex-wrap justify-center md:justify-start gap-6 text-sm">
-              <Link
-                href="/privacy-policy"
-                className="text-neutral-500 hover:text-yellow-400 transition-colors"
-              >
-                Privacy Policy
-              </Link>
-              <Link
-                href="/terms-of-service"
-                className="text-neutral-500 hover:text-yellow-400 transition-colors"
-              >
-                Terms of Service
-              </Link>
-            </div>
-            <p className="text-neutral-600 text-sm">
-              &copy; {new Date().getFullYear()} Sashup with JoanTee. All rights
-              reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <ReviewModal
         isOpen={isReviewModalOpen}

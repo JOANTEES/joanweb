@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import Navigation from "./Navigation";
 import KenteBand from "./KenteBand";
+import { HeroHeadline, HeroSubheadline } from "./HeroCopy";
 import HeroArchCarousel from "./HeroArchCarousel";
 import { GRADUATE_IMAGES } from "../lib/graduate-images";
 
@@ -51,21 +52,14 @@ export default function HomeHero() {
             style={{ animationDelay: "200ms" }}
             className="hero-rise mt-3 font-[family-name:var(--font-display)] text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] leading-[0.95] font-semibold"
           >
-            Wear your{" "}
-            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-600">
-              heritage.
-            </span>
-            <br />
-            Own your moment.
+            <HeroHeadline />
           </h1>
 
           <p
             style={{ animationDelay: "400ms" }}
             className="hero-rise mt-6 text-neutral-300 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed"
           >
-            Custom graduation sashes and stoles in the colours of home — your
-            name, your school, your story, embroidered for the day you&apos;ve
-            earned.
+            <HeroSubheadline />
           </p>
 
           <div

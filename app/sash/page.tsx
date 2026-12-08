@@ -13,6 +13,7 @@ import FilterSidebar from "../components/FilterSidebar";
 import { Spotlight } from "../components/ui/spotlight-new";
 import { SASH_IMAGES } from "../lib/sash-images";
 import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import SiteFooter from "../components/SiteFooter";
 
 const LOOKBOOK = [
   ...GRADUATE_IMAGES.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL as string | undefined })),
@@ -371,87 +372,7 @@ export default function Sash() {
         </div>
       </section>
 
-      <footer className="bg-black text-white py-14 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-10">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Image src="/logo.png" alt="" width={32} height={32} />
-                <span className="font-[family-name:var(--font-display)] text-xl">
-                  Sashup with JoanTee
-                </span>
-              </div>
-              <p className="text-neutral-500 text-sm">
-                Premium custom Sash. Fast delivery. Unforgettable moments.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-neutral-400 mb-3">
-                Collections
-              </h3>
-              <Link
-                href="/sash"
-                className="text-neutral-500 hover:text-yellow-400 text-sm"
-              >
-                Sash
-              </Link>
-            </div>
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-neutral-400 mb-3">
-                Support
-              </h3>
-              <Link
-                href="/contact"
-                className="text-neutral-500 hover:text-yellow-400 text-sm"
-              >
-                Contact
-              </Link>
-            </div>
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-neutral-400 mb-3">
-                Connect
-              </h3>
-              <div className="flex flex-wrap gap-3 text-sm">
-                <a
-                  href="https://www.instagram.com/sashup_with_joantee/"
-                  className="text-neutral-500 hover:text-yellow-400"
-                >
-                  Instagram
-                </a>
-                <a
-                  href="https://vm.tiktok.com/ZMAhGntUb/0"
-                  className="text-neutral-500 hover:text-yellow-400"
-                >
-                  TikTok
-                </a>
-                <a
-                  href="https://snapchat.com/t/B1sJXJdX"
-                  className="text-neutral-500 hover:text-yellow-400"
-                >
-                  Snapchat
-                </a>
-                <a
-                  href="https://chat.whatsapp.com/FC3C47wb7wk6Op4XeNkECc?mode=wwc"
-                  className="text-neutral-500 hover:text-yellow-400"
-                >
-                  WhatsApp
-                </a>
-              </div>
-            </div>
-          </div>
-          <div className="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between gap-3 text-sm text-neutral-600">
-            <div className="flex gap-4">
-              <Link href="/privacy-policy" className="hover:text-yellow-400">
-                Privacy
-              </Link>
-              <Link href="/terms-of-service" className="hover:text-yellow-400">
-                Terms
-              </Link>
-            </div>
-            <p>&copy; {new Date().getFullYear()} Sashup with JoanTee</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {selectedProduct && (
         <AddToCartModal

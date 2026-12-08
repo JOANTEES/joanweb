@@ -17,7 +17,6 @@
   --color-dark: var(--dark-gray);
   --color-light: var(--light-gray);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 body {
