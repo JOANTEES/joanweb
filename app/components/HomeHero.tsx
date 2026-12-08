@@ -5,19 +5,17 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import Navigation from "./Navigation";
 import KenteBand from "./KenteBand";
-import ArchSlideshow from "./ArchSlideshow";
+import HeroArchCarousel from "./HeroArchCarousel";
 import { GRADUATE_IMAGES } from "../lib/graduate-images";
 
-// Each arch rotates through its own set; the strongest studio portrait
-// leads the centre (it is the LCP image and loads with priority).
+// Queue order for the rotating arches. Index 1 starts in the centre
+// (it is the LCP image), index 0 on the left, index 2 on the right.
 const G = GRADUATE_IMAGES;
-const CENTER_SET = [G[2], G[1], G[3]]; // gown + stole, stole pose, purple gown
-const LEFT_SET = [G[6], G[4], G[7]]; // seated stole, sash close-up, brown suit
-const RIGHT_SET = [G[0], G[5], G[4]]; // kente dress, grey suit, sash close-up
+const HERO_ORDER = [G[6], G[2], G[0], G[3], G[7], G[1], G[5], G[4]];
 
 
 export default function HomeHero() {
-  const [badge, setBadge] = useState(CENTER_SET[0].caption as string);
+  const [badge, setBadge] = useState(HERO_ORDER[1].caption as string);
   const onCenterChange = useCallback(
     (img: (typeof G)[number]) => setBadge(img.caption),
     []
@@ -104,54 +102,17 @@ export default function HomeHero() {
           </ul>
         </div>
 
-        {/* Elite triptych — each arch rotates through graduates */}
+        {/* Elite triptych — photos rotate left → centre → right */}
         <div
           style={{ animationDelay: "150ms" }}
           className="hero-rise relative mx-auto w-full max-w-[560px] h-[440px] sm:h-[560px] lg:h-[640px]"
         >
-          {/* Left */}
-          <div className="absolute left-0 top-[18%] w-[34%] animate-arch-float">
-            <figure className="relative aspect-[3/4.4] rounded-t-full overflow-hidden ring-1 ring-yellow-400/40 shadow-2xl shadow-black/60 bg-neutral-900">
-              <ArchSlideshow
-                images={LEFT_SET}
-                interval={5600}
-                delay={1800}
-                sizes="(max-width: 640px) 34vw, 200px"
-              />
-            </figure>
-          </div>
-
-          {/* Right */}
-          <div className="absolute right-0 top-[10%] w-[34%] animate-arch-float-delayed">
-            <figure className="relative aspect-[3/4.4] rounded-t-full overflow-hidden ring-1 ring-yellow-400/40 shadow-2xl shadow-black/60 bg-neutral-900">
-              <ArchSlideshow
-                images={RIGHT_SET}
-                interval={5600}
-                delay={3600}
-                sizes="(max-width: 640px) 34vw, 200px"
-                objectPosition="object-[center_25%]"
-              />
-            </figure>
-          </div>
-
-          {/* Centre (LCP) */}
-          <figure className="absolute left-1/2 top-0 -translate-x-1/2 w-[48%] h-[88%] rounded-t-full overflow-hidden p-[3px] bg-gradient-to-b from-yellow-200 via-yellow-500 to-amber-700 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
-            <div className="relative h-full w-full rounded-t-full overflow-hidden bg-neutral-900">
-              <ArchSlideshow
-                images={CENTER_SET}
-                interval={5600}
-                priority
-                sizes="(max-width: 640px) 48vw, 280px"
-                objectPosition="object-[center_15%]"
-                onChange={onCenterChange}
-              />
-            </div>
-          </figure>
+          <HeroArchCarousel images={HERO_ORDER} onCenterChange={onCenterChange} />
 
           {/* Badge follows the centre photo */}
           <div
             style={{ animationDelay: "900ms" }}
-            className="hero-rise absolute left-1/2 -translate-x-1/2 bottom-[2%] whitespace-nowrap rounded-full bg-black/80 backdrop-blur-md border border-yellow-400/40 px-5 py-2.5 flex items-center gap-3"
+            className="hero-rise absolute z-40 left-1/2 -translate-x-1/2 bottom-[2%] whitespace-nowrap rounded-full bg-black/80 backdrop-blur-md border border-yellow-400/40 px-5 py-2.5 flex items-center gap-3"
           >
             <span className="h-2.5 w-2.5 rounded-full bg-[conic-gradient(#0B6B3A_0_33%,#E9B824_33%_66%,#C8102E_66%)]" />
             <AnimatePresence mode="wait" initial={false}>
