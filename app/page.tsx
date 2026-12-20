@@ -63,7 +63,7 @@ export default function Home() {
       };
 
       if (!isAuthenticated) {
-        reviewData.guest_name = name || "Guest User";
+        reviewData.guest_name = name || "Guest";
       }
 
       const result = await api.post("/reviews", reviewData);

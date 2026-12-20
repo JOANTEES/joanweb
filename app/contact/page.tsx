@@ -3,6 +3,7 @@
 import Navigation from "../components/Navigation";
 import { Mail, ExternalLink } from "lucide-react";
 import SiteFooter from "../components/SiteFooter";
+import ContactForm from "../components/ContactForm";
 
 export default function Contact() {
   return (
@@ -17,8 +18,8 @@ export default function Contact() {
               Get in <span className="text-yellow-400">Touch</span>
             </h1>
             <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-              Have questions or need support? Reach out to us directly via
-              email.
+              Have questions or need support? Send us a message below or
+              email us directly.
             </p>
           </div>
         </div>
@@ -28,12 +29,20 @@ export default function Contact() {
       <section className="py-20 bg-black">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
+            <div className="relative bg-gray-900 rounded-2xl p-6 sm:p-10 border border-gray-800 mb-10">
+              <h2 className="text-3xl font-bold text-white mb-2">Send us a message</h2>
+              <p className="text-gray-400 mb-8">
+                We read every message and reply by email.
+              </p>
+              <ContactForm />
+            </div>
+
             <div className="bg-gray-900 rounded-2xl p-12 border border-gray-800">
               <div className="w-20 h-20 bg-yellow-400/20 rounded-full flex items-center justify-center mx-auto mb-8">
                 <Mail className="w-10 h-10 text-yellow-400" />
               </div>
 
-              <h2 className="text-3xl font-bold text-white mb-4">Contact Us</h2>
+              <h2 className="text-3xl font-bold text-white mb-4">Prefer email?</h2>
 
               <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
                 For any inquiries, support requests, or business partnerships,

@@ -11,6 +11,9 @@ interface ReviewModalProps {
   askName?: boolean;
 }
 
+// The API rejects reviews with fewer than 3 characters of text.
+const MIN_COMMENT = 3;
+
 export default function ReviewModal({ isOpen, onClose, onSubmit, askName = false }: ReviewModalProps) {
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
@@ -25,6 +28,10 @@ export default function ReviewModal({ isOpen, onClose, onSubmit, askName = false
     
     if (rating === 0) {
       alert("Please select a rating before submitting.");
+      return;
+    }
+    if (comment.trim().length < MIN_COMMENT) {
+      alert("Please write a few words about your experience.");
       return;
     }
     
@@ -191,10 +198,12 @@ export default function ReviewModal({ isOpen, onClose, onSubmit, askName = false
 
           {/* Comment Section */}
           <div className="mb-6">
-            <label className="block text-xs uppercase tracking-widest text-neutral-400 mb-2">
-              Tell us more (optional)
+            <label htmlFor="review-comment" className="block text-xs uppercase tracking-widest text-neutral-400 mb-2">
+              Your review
             </label>
             <textarea
+              id="review-comment"
+              required
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="How did your sash look on the day?"
@@ -212,7 +221,7 @@ export default function ReviewModal({ isOpen, onClose, onSubmit, askName = false
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={rating === 0 || isSubmitting}
+              disabled={rating === 0 || comment.trim().length < MIN_COMMENT || isSubmitting}
               className="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed text-black font-bold py-4 px-6 uppercase text-sm tracking-wide transition-colors flex items-center justify-center space-x-2"
             >
               {isSubmitting ? (
