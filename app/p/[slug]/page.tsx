@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Navigation from "../../components/Navigation";
 import SiteFooter from "../../components/SiteFooter";
 import { fetchSiteSettings } from "../../lib/site-settings";
+import sanitizeHtml from "sanitize-html";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,17 +15,30 @@ async function findPage(slug: string) {
   return pages.find((page) => page.slug === slug && page.isPublished) ?? null;
 }
 
-// Page content is written by admins in the dashboard. This strips the common
-// ways to run code (script/iframe tags, on* handlers, javascript: links) but
-// is a denylist, not a full sanitizer: it can be bypassed. For stronger
-// protection, sanitize with an allowlist library (e.g. sanitize-html) here or
-// on the backend when the settings are saved.
+// Page content is written by admins in the dashboard. Sanitize with an
+// allowlist so a pasted snippet (or a compromised admin account) can't run
+// scripts on the public site.
 function stripActiveContent(html: string): string {
-  return html
-    .replace(/<\s*(script|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|iframe|object|embed)[^>]*>/gi, "")
-    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/(href|src)\s*=\s*(["']?)\s*javascript:[^"'\s>]*\2/gi, '$1="#"');
+  return sanitizeHtml(html, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+      "img",
+      "h1",
+      "h2",
+      "figure",
+      "figcaption",
+    ]),
+    allowedAttributes: {
+      a: ["href", "name", "target", "rel", "title"],
+      img: ["src", "alt", "title", "width", "height", "loading"],
+      "*": ["class", "id"],
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowedSchemesByTag: { img: ["http", "https"] },
+    transformTags: {
+      // Links that open a new tab must not get access to window.opener.
+      a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }, true),
+    },
+  });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
