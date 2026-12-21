@@ -1,14 +1,14 @@
 "use client";
 
+import { useMemo } from "react";
 import Image from "next/image";
 import SlideRow from "./SlideRow";
 import type { SashGroupKey } from "../lib/sash-groups";
-import { GRADUATE_IMAGES, GROUP_IMAGES } from "../lib/graduate-images";
-import { SASH_IMAGES } from "../lib/sash-images";
+import { useSitePhotos, type Photo as SitePhoto } from "../lib/use-site-photos";
 
-type Photo = { src: string; alt: string; caption: string; blur?: string; pos?: string };
+type Photo = { key: string; src: string; alt: string; caption: string; blur?: string; pos?: string };
 
-const COLLECTIONS: Array<{
+type Collection = {
   id: string;
   eyebrow: string;
   title: string;
@@ -16,35 +16,64 @@ const COLLECTIONS: Array<{
   photos: Photo[];
   /** colour group this look matches */
   group: SashGroupKey;
-}> = [
-  {
-    id: "pharmacy-sashes",
-    eyebrow: "Collection",
-    title: "Pharmacy Sashes",
-    blurb: "Black and crimson stoles with the Rx emblem, your name and your year.",
-    photos: [GROUP_IMAGES[0], ...GRADUATE_IMAGES].map((g) => ({ src: g.src, alt: g.alt, caption: g.caption, blur: g.blurDataURL })),
-    group: "wine",
-  },
-  {
-    id: "law-sashes",
-    eyebrow: "Collection",
-    title: "Law Sashes",
-    blurb: "Black and gold with the scales of justice — made for the bar.",
-    photos: [
-      { src: GROUP_IMAGES[1].src, alt: GROUP_IMAGES[1].alt, caption: GROUP_IMAGES[1].caption, blur: GROUP_IMAGES[1].blurDataURL, pos: "object-center" },
-      { src: SASH_IMAGES[0].src, alt: "Law graduate in a kente Bachelor of Laws Class of 2026 sash", caption: "Bachelor of Laws" },
-    ],
-    group: "gold",
-  },
-  {
-    id: "kente-sashes",
-    eyebrow: "Collection",
-    title: "Kente Sashes",
-    blurb: "Woven kente in red, gold and green — heritage you can wear across the stage.",
-    photos: SASH_IMAGES.map((s) => ({ src: s.src, alt: s.alt, caption: s.caption })),
-    group: "heritage",
-  },
-];
+};
+
+const toPhoto = (p: SitePhoto, pos?: string): Photo => ({
+  key: p.id,
+  src: p.src,
+  alt: p.alt,
+  caption: p.caption,
+  blur: p.blurDataURL,
+  pos,
+});
+
+// The built-in first sash photo is a law graduate, so it also belongs in the
+// Law collection while it is on the site.
+const LAW_SASH_SRC = "/sash-1.webp";
+
+function buildCollections(
+  sash: SitePhoto[],
+  graduates: SitePhoto[],
+  groups: SitePhoto[]
+): Collection[] {
+  const lawSash = sash.find((s) => s.src === LAW_SASH_SRC);
+  return [
+    {
+      id: "pharmacy-sashes",
+      eyebrow: "Collection",
+      title: "Pharmacy Sashes",
+      blurb: "Black and crimson stoles with the Rx emblem, your name and your year.",
+      photos: [groups[0], ...graduates].map((p) => toPhoto(p)),
+      group: "wine",
+    },
+    {
+      id: "law-sashes",
+      eyebrow: "Collection",
+      title: "Law Sashes",
+      blurb: "Black and gold with the scales of justice — made for the bar.",
+      photos: [
+        toPhoto(groups[1], "object-center"),
+        ...(lawSash
+          ? [{
+              ...toPhoto(lawSash),
+              key: `law-${lawSash.id}`,
+              alt: "Law graduate in a kente Bachelor of Laws Class of 2026 sash",
+              caption: "Bachelor of Laws",
+            }]
+          : []),
+      ],
+      group: "gold",
+    },
+    {
+      id: "kente-sashes",
+      eyebrow: "Collection",
+      title: "Kente Sashes",
+      blurb: "Woven kente in red, gold and green — heritage you can wear across the stage.",
+      photos: sash.map((p) => toPhoto(p)),
+      group: "heritage",
+    },
+  ];
+}
 
 export default function PhotoCollections({
   onShop,
@@ -52,6 +81,11 @@ export default function PhotoCollections({
   /** Select a colour group in the product list below. */
   onShop: (group: SashGroupKey) => void;
 }) {
+  const { sash, graduates, groups } = useSitePhotos();
+  const COLLECTIONS = useMemo(
+    () => buildCollections(sash, graduates, groups),
+    [sash, graduates, groups]
+  );
   return (
     <section className="bg-black py-14 border-b border-white/5 space-y-16">
       {COLLECTIONS.map((c, ci) => (
@@ -78,7 +112,7 @@ export default function PhotoCollections({
           <SlideRow label={c.title} autoplay={c.photos.length > 3 ? 3800 + ci * 500 : 0}>
             {c.photos.map((p) => (
               <figure
-                key={p.src}
+                key={p.key}
                 className="group relative shrink-0 snap-start w-[70%] sm:w-[42%] md:w-[30%] lg:w-[23%] aspect-[3/4] overflow-hidden rounded-xl border border-white/10 bg-neutral-900"
               >
                 <Image

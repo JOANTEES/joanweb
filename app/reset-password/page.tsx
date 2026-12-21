@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import SiteLogo from "../components/SiteLogo";
 import Navigation from "../components/Navigation";
 import SashBackground from "../components/SashBackground";
 import { useAuth } from "../contexts/AuthContext";
@@ -107,8 +107,7 @@ function ResetPasswordContent() {
               <div className="text-center">
                 <div className="flex items-center justify-center space-x-2 mb-4">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
-                    <Image
-                      src="/logo.png"
+                    <SiteLogo
                       alt="Sashup with JoanTee Logo"
                       width={40}
                       height={40}
@@ -169,8 +168,7 @@ function ResetPasswordContent() {
             <div className="text-center mb-8">
               <div className="flex items-center justify-center space-x-2 mb-4">
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
-                  <Image
-                    src="/logo.png"
+                  <SiteLogo
                     alt="Sashup with JoanTee Logo"
                     width={40}
                     height={40}

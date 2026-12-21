@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import { blurProps, useSitePhotos } from "../lib/use-site-photos";
 
 type GraduatesShowcaseProps = {
   /** Show the "Create Sash" call to action under the grid. */
@@ -17,6 +19,7 @@ export default function GraduatesShowcase({
   showCta = true,
   className = "",
 }: GraduatesShowcaseProps) {
+  const { graduates } = useSitePhotos();
   return (
     <section
       id="graduates"
@@ -41,9 +44,9 @@ export default function GraduatesShowcase({
         </div>
 
         <div className="columns-2 md:columns-3 lg:columns-4 gap-3 md:gap-5 [column-fill:_balance]">
-          {GRADUATE_IMAGES.map((img) => (
+          {graduates.map((img) => (
             <figure
-              key={img.src}
+              key={img.id}
               className="group relative mb-3 md:mb-5 break-inside-avoid overflow-hidden rounded-xl border border-white/10 bg-neutral-900 shadow-lg shadow-black/40"
             >
               <Image
@@ -51,8 +54,7 @@ export default function GraduatesShowcase({
                 alt={img.alt}
                 width={img.width}
                 height={img.height}
-                placeholder="blur"
-                blurDataURL={img.blurDataURL}
+                {...blurProps(img)}
                 quality={70}
                 loading="lazy"
                 sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"

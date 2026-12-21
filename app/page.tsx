@@ -10,16 +10,10 @@ import { HoverEffect } from "./components/ui/hover-effect";
 import GraduatesShowcase from "./components/GraduatesShowcase";
 import BetterTogether from "./components/BetterTogether";
 import HomeHero from "./components/HomeHero";
-import { SASH_IMAGES } from "./lib/sash-images";
+import { useSitePhotos } from "./lib/use-site-photos";
 import { api } from "./utils/api";
 import { useAuth } from "./contexts/AuthContext";
 import SiteFooter from "./components/SiteFooter";
-
-const gallery = SASH_IMAGES.map((img) => ({
-  src: img.src,
-  alt: img.alt,
-  caption: img.caption,
-}));
 
 const reasons = [
   {
@@ -46,6 +40,7 @@ export default function Home() {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewsVersion, setReviewsVersion] = useState(0);
   const { isAuthenticated } = useAuth();
+  const gallery = useSitePhotos().sash;
 
   const handleReviewSubmit = async (
     rating: number,
@@ -108,7 +103,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {gallery.map((item) => (
               <Link
-                key={item.src}
+                key={item.id}
                 href="/sash"
                 className="group relative aspect-[3/4] overflow-hidden bg-neutral-900"
               >

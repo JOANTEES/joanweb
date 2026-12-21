@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "**.cloudinary.com",
       },
+      // Photos uploaded in the admin Site Editor (Supabase Storage).
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
   poweredByHeader: false,

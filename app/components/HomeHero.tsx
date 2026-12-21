@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import Navigation from "./Navigation";
@@ -8,17 +8,31 @@ import KenteBand from "./KenteBand";
 import { HeroHeadline, HeroSubheadline } from "./HeroCopy";
 import HeroArchCarousel from "./HeroArchCarousel";
 import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import { useSitePhotos, type Photo } from "../lib/use-site-photos";
 
 // Queue order for the rotating arches. Index 1 starts in the centre
 // (it is the LCP image), index 0 on the left, index 2 on the right.
-const G = GRADUATE_IMAGES;
-const HERO_ORDER = [G[6], G[2], G[0], G[3], G[7], G[1], G[5], G[4]];
+// The built-in photos keep their hand-picked order; photos set in the
+// admin Site Editor rotate in the order listed there.
+const BUILT_IN_ORDER = [6, 2, 0, 3, 7, 1, 5, 4];
+// Fewest photos that fill the stage (enter, left, centre, right, exit).
+const MIN_PHOTOS = 5;
 
+function heroOrder(photos: Photo[]): Photo[] {
+  const isBuiltIn =
+    photos.length === GRADUATE_IMAGES.length &&
+    photos.every((p, i) => p.src === GRADUATE_IMAGES[i].src);
+  let order = isBuiltIn ? BUILT_IN_ORDER.map((i) => photos[i]) : photos;
+  while (order.length > 0 && order.length < MIN_PHOTOS) order = [...order, ...photos];
+  return order;
+}
 
 export default function HomeHero() {
-  const [badge, setBadge] = useState(HERO_ORDER[1].caption as string);
+  const { graduates } = useSitePhotos();
+  const order = useMemo(() => heroOrder(graduates), [graduates]);
+  const [badge, setBadge] = useState(order[1]?.caption ?? "");
   const onCenterChange = useCallback(
-    (img: (typeof G)[number]) => setBadge(img.caption),
+    (img: Photo) => setBadge(img.caption),
     []
   );
 
@@ -101,7 +115,7 @@ export default function HomeHero() {
           style={{ animationDelay: "150ms" }}
           className="hero-rise relative mx-auto w-full max-w-[560px] h-[440px] sm:h-[560px] lg:h-[640px]"
         >
-          <HeroArchCarousel images={HERO_ORDER} onCenterChange={onCenterChange} />
+          <HeroArchCarousel images={order} onCenterChange={onCenterChange} />
 
           {/* Badge follows the centre photo */}
           <div

@@ -85,7 +85,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Custom pages' HTML stays on the server; client components get the rest.
-  const { siteContent, footerContent, footerLinks, socialLinks } =
+  const { siteContent, footerContent, footerLinks, socialLinks, images } =
     await fetchSiteSettings();
 
   // Check if maintenance mode is enabled
@@ -98,7 +98,7 @@ export default async function RootLayout({
     description:
       "Premium custom sash with fast delivery. Design yours with Sashup with JoanTee.",
     url: "https://joantee.com",
-    logo: "https://joantee.com/logo.png",
+    logo: new URL(images.logo, "https://joantee.com").toString(),
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+233-XX-XXX-XXXX",
@@ -133,7 +133,7 @@ export default async function RootLayout({
           <MaintenanceMode />
         ) : (
           <SiteSettingsProvider
-            value={{ siteContent, footerContent, footerLinks, socialLinks }}
+            value={{ siteContent, footerContent, footerLinks, socialLinks, images }}
           >
             <AuthProvider>
               <CartProvider>

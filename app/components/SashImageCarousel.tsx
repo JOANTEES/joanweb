@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { SASH_IMAGES } from "../lib/sash-images";
+import { useSitePhotos } from "../lib/use-site-photos";
 
 type SashImageCarouselProps = {
   intervalMs?: number;
@@ -25,6 +25,7 @@ export default function SashImageCarousel({
   objectPosition = "object-[center_20%]",
   overlayClassName = "absolute inset-0 bg-black/60",
 }: SashImageCarouselProps) {
+  const { sash: SASH_IMAGES } = useSitePhotos();
   const total = SASH_IMAGES.length;
   // Monotonic tick count; index wraps, tick tells us whether a "previous"
   // slide actually exists yet (so we don't fetch the last slide on load).
@@ -56,7 +57,7 @@ export default function SashImageCarousel({
         if (!mounted) return null;
         return (
           <div
-            key={image.src}
+            key={image.id}
             className={`absolute inset-0 transition-opacity duration-700 ease-out ${
               isCurrent ? "opacity-100" : "opacity-0"
             }`}
