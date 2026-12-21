@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import SiteLogo from "./SiteLogo";
 import { useState, useEffect, useRef } from "react";
 import { UserRound, LogOut, User, ShoppingCart } from "lucide-react";
 import { Home, ClipboardList, Ribbon } from "lucide-react";
@@ -175,8 +175,7 @@ export default function Navigation({
             href="/"
             className="flex items-center space-x-2 ml-4 sm:ml-6 mt-2 sm:mt-3"
           >
-            <Image
-              src="/logo.png"
+            <SiteLogo
               alt="Sashup with JoanTee logo"
               width={150}
               height={150}

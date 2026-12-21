@@ -1,13 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { GROUP_IMAGES } from "../lib/graduate-images";
+import { blurProps, useSitePhotos } from "../lib/use-site-photos";
 
 /**
  * Group-photo feature: classmates in matching sashes. Two framed photos
  * (pharmacy trio wide, law group tall) with a short pitch for class orders.
  */
 export default function BetterTogether() {
-  const [pharmacy, law] = GROUP_IMAGES;
+  const [pharmacy, law] = useSitePhotos().groups;
   return (
     <section className="relative py-24 bg-[#0b0806] border-t border-white/5 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_30%,rgba(233,184,36,0.10),transparent_70%)]" />
@@ -53,16 +55,14 @@ export default function BetterTogether() {
               alt={pharmacy.alt}
               width={pharmacy.width}
               height={pharmacy.height}
-              placeholder="blur"
-              blurDataURL={pharmacy.blurDataURL}
+              {...blurProps(pharmacy)}
               loading="lazy"
               quality={74}
               sizes="(max-width: 1024px) 55vw, 420px"
               className="w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]"
             />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-10 font-[family-name:var(--font-display)] text-white text-sm sm:text-lg leading-tight">
-              <span className="sm:hidden">Pharmacy · 2026</span>
-              <span className="hidden sm:inline">{pharmacy.caption}</span>
+              {pharmacy.caption}
             </figcaption>
           </figure>
           <figure className="group relative overflow-hidden rounded-t-full rounded-b-2xl p-[3px] bg-gradient-to-b from-yellow-200 via-yellow-500 to-amber-700 shadow-2xl shadow-black/60 lg:-mb-10">
@@ -71,16 +71,14 @@ export default function BetterTogether() {
                 src={law.src}
                 alt={law.alt}
                 fill
-                placeholder="blur"
-                blurDataURL={law.blurDataURL}
+                {...blurProps(law)}
                 loading="lazy"
                 quality={72}
                 sizes="(max-width: 1024px) 45vw, 340px"
                 className="object-cover object-[center_70%] transition-transform duration-700 group-hover:scale-[1.03]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-10 font-[family-name:var(--font-display)] text-white text-sm sm:text-lg leading-tight">
-                <span className="sm:hidden">Law · 2026</span>
-                <span className="hidden sm:inline">{law.caption}</span>
+                {law.caption}
               </figcaption>
             </div>
           </figure>

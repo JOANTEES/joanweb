@@ -6,6 +6,8 @@
 // DEFAULT_SITE_SETTINGS, which is the content the site shows today.
 
 import { cache } from "react";
+import { GRADUATE_IMAGES, GROUP_IMAGES } from "./graduate-images";
+import { SASH_IMAGES } from "./sash-images";
 
 export interface FooterLink {
   id: string;
@@ -31,6 +33,25 @@ export interface PageContent {
   isPublished: boolean;
 }
 
+// A website photo uploaded in the Site Editor's Photos tab. src is a full
+// link for uploads, or a path such as /sash-1.webp for built-in photos.
+export interface SitePhoto {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  width?: number;
+  height?: number;
+}
+
+export interface SiteImages {
+  logo: string;
+  sashPhotos: SitePhoto[];
+  graduatePhotos: SitePhoto[];
+  // [0] wide group photo, [1] arch group photo ("Better together").
+  groupPhotos: SitePhoto[];
+}
+
 export interface SiteSettings {
   siteContent: {
     headline: string;
@@ -51,7 +72,28 @@ export interface SiteSettings {
   footerLinks: FooterLink[];
   socialLinks: SocialLink[];
   pages: PageContent[];
+  images: SiteImages;
 }
+
+const builtIn = (
+  list: readonly { src: string; alt: string; caption: string; width?: number; height?: number }[],
+  idPrefix: string
+): SitePhoto[] =>
+  list.map((p, i) => ({
+    id: `${idPrefix}-${i + 1}`,
+    src: p.src,
+    alt: p.alt,
+    caption: p.caption,
+    width: p.width,
+    height: p.height,
+  }));
+
+const DEFAULT_IMAGES: SiteImages = {
+  logo: "/logo.png",
+  sashPhotos: builtIn(SASH_IMAGES, "sash"),
+  graduatePhotos: builtIn(GRADUATE_IMAGES, "grad"),
+  groupPhotos: builtIn(GROUP_IMAGES, "group"),
+};
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteContent: {
@@ -93,6 +135,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     },
   ],
   pages: [],
+  images: DEFAULT_IMAGES,
 };
 
 export function withDefaults(
@@ -106,6 +149,30 @@ export function withDefaults(
     footerLinks: Array.isArray(saved.footerLinks) ? saved.footerLinks : d.footerLinks,
     socialLinks: Array.isArray(saved.socialLinks) ? saved.socialLinks : d.socialLinks,
     pages: Array.isArray(saved.pages) ? saved.pages : d.pages,
+    images: imagesWithDefaults(saved.images),
+  };
+}
+
+// Keeps only photos with an image link; an empty list falls back to the
+// built-in photos, since every section that shows photos needs some.
+function imagesWithDefaults(saved: unknown): SiteImages {
+  const d = DEFAULT_IMAGES;
+  const s = (saved && typeof saved === "object" ? saved : {}) as Partial<SiteImages>;
+  const list = (v: unknown, fallback: SitePhoto[]) => {
+    const photos = Array.isArray(v)
+      ? v.filter(
+          (p): p is SitePhoto =>
+            !!p && typeof p === "object" && typeof p.src === "string" && p.src !== ""
+        )
+      : [];
+    return photos.length ? photos : fallback;
+  };
+  return {
+    logo: typeof s.logo === "string" && s.logo ? s.logo : d.logo,
+    sashPhotos: list(s.sashPhotos, d.sashPhotos),
+    graduatePhotos: list(s.graduatePhotos, d.graduatePhotos),
+    // The layout has exactly two places; fill a missing one from the defaults.
+    groupPhotos: [0, 1].map((i) => list(s.groupPhotos, d.groupPhotos)[i] ?? d.groupPhotos[i]),
   };
 }
 

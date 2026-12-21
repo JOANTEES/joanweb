@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SiteLogo from "./SiteLogo";
 import Link from "next/link";
 import { formatCopyright } from "../lib/site-settings";
 import { useSiteSettings } from "../lib/use-site-settings";
@@ -20,8 +20,7 @@ export default function SiteFooter() {
           <div>
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-8 h-8 rounded-lg overflow-hidden">
-                <Image
-                  src="/logo.png"
+                <SiteLogo
                   alt={`${footerContent.companyName} Logo`}
                   width={32}
                   height={32}

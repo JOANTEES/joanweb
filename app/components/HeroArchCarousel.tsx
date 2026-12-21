@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { GRADUATE_IMAGES } from "../lib/graduate-images";
+import { blurProps, type Photo } from "../lib/use-site-photos";
 
-type Grad = (typeof GRADUATE_IMAGES)[number];
+type Grad = Photo;
 
 type Slot = {
   left: string;
@@ -69,7 +69,8 @@ export default function HeroArchCarousel({
         const isCenter = p === 1;
         return (
           <figure
-            key={img.src}
+            // index: the same photo can appear twice when few are set
+            key={i}
             aria-hidden={!isCenter}
             className="absolute rounded-t-full p-[3px] bg-gradient-to-b from-yellow-200 via-yellow-500 to-amber-700 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] transition-[left,top,width,height,opacity] duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
             style={{
@@ -90,8 +91,7 @@ export default function HeroArchCarousel({
                 fetchPriority={tick === 0 && p === 1 ? "high" : "low"}
                 sizes="(max-width: 640px) 48vw, 280px"
                 quality={72}
-                placeholder="blur"
-                blurDataURL={img.blurDataURL}
+                {...blurProps(img)}
                 className="object-cover object-[center_18%]"
               />
               {/* side arches sit slightly back */}
